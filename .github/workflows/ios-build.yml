@@ -1,0 +1,38 @@
+name: iOS compile check
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ios-build.yml', 'ios/**', 'lib/**', 'assets/**', 'pubspec.yaml', 'pubspec.lock']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Flutter 3.50.1
+        shell: bash
+        run: |
+          git clone --depth 1 --branch 3.50.1 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Resolve and check dependencies
+        run: |
+          flutter --version
+          xcodebuild -version
+          flutter pub get
+          flutter analyze --no-pub
+          flutter test --no-pub
+      - name: Compile for iOS devices without signing
+        run: flutter build ios --release --no-codesign --no-pub
+      - name: Save unsigned build
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-unsigned
+          path: build/ios/iphoneos/Runner.app
+          if-no-files-found: error
+          retention-days: 7

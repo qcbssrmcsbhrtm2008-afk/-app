@@ -1,0 +1,9 @@
+plugins.withId('com.android.library') {
+    androidComponents.finalizeDsl { library ->
+        library.externalNativeBuild.cmake.path =
+            rootProject.file('whisper/CMakeLists.txt')
+        library.defaultConfig.externalNativeBuild.cmake.arguments(
+            "-DWHISPER_PLUGIN_SOURCE=${project.file('src/whisper').absolutePath.replace('\\', '/')}"
+        )
+    }
+}
